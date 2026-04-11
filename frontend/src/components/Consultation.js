@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function Consultation({ patientId }) {
   const [form, setForm] = useState({ doctor_name: '', treatment: '', notes: '' });
@@ -9,7 +9,7 @@ export default function Consultation({ patientId }) {
   const fetchConsultations = useCallback(async () => {
     if (!patientId) return;
     try {
-      const res = await axios.get(`http://localhost:5000/api/consultation/${patientId}`);
+      const res = await api.get(`/consultation/${patientId}`);
       setConsultations(res.data);
     } catch (err) {
       console.error('Failed to fetch consultations', err);
@@ -23,13 +23,13 @@ export default function Consultation({ patientId }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/consultation', { patient_id: patientId, ...form });
+      await api.post('/consultation', { patient_id: patientId, ...form });
       setMsg('✅ Consultation added!');
       setForm({ doctor_name: '', treatment: '', notes: '' });
       fetchConsultations();
       setTimeout(() => setMsg(''), 2000);
     } catch (err) {
-      setMsg('❌ Error');
+      setMsg('❌ Error: ' + (err.message || 'Adding failed'));
     }
   };
 

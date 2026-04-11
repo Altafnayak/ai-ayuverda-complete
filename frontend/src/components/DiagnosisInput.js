@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from '../api';
+import api from '../api';
 
 export default function DiagnosisInput({ patientId }) {
   const [symptoms, setSymptoms] = useState('');
@@ -11,7 +11,7 @@ export default function DiagnosisInput({ patientId }) {
     e.preventDefault();
     setLoading(true);
     try {
-      const res = await axios.post('/api/diagnose', { patient_id: patientId, symptoms });
+      const res = await api.post('/diagnose', { patient_id: patientId, symptoms });
       setDiagnoses(res.data.diagnoses || []);
       if (res.data && res.data.message && (!res.data.diagnoses || res.data.diagnoses.length===0)) {
         setMsg('⚠️ ' + res.data.message);

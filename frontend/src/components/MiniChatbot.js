@@ -1,5 +1,5 @@
 import React, { useState, useRef } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function MiniChatbot() {
   const [input, setInput] = useState('');
@@ -36,7 +36,7 @@ export default function MiniChatbot() {
     setResults([]);
     setMsg('');
     try {
-      const res = await axios.post('http://localhost:5000/api/chat', { message: input });
+      const res = await api.post('/chat', { message: input });
       if (res.data.matches && res.data.matches.length) {
         setResults(res.data.matches);
         if (autoSpeak) {
@@ -49,7 +49,7 @@ export default function MiniChatbot() {
         if (autoSpeak) speakText(fallback);
       }
     } catch (err) {
-      const eMsg = err.response?.data?.error || 'Server error';
+      const eMsg = err.message || 'Server error';
       setMsg(eMsg);
       if (autoSpeak) speakText(eMsg);
     }

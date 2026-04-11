@@ -11,18 +11,30 @@ import Consultation from './components/Consultation';
 import MiniChatbot from './components/MiniChatbot';
 
 function App() {
-  const [page, setPage] = useState('login');
-  const [patientId, setPatientId] = useState(null);
-  const [patientName, setPatientName] = useState('');
+  const [page, setPage] = useState(() => {
+    return localStorage.getItem('patientId') ? 'dashboard' : 'login';
+  });
+  const [patientId, setPatientId] = useState(() => {
+    const saved = localStorage.getItem('patientId');
+    return saved ? parseInt(saved, 10) : null;
+  });
+  const [patientName, setPatientName] = useState(() => {
+    return localStorage.getItem('patientName') || '';
+  });
 
   const handleLogin = (id, name) => {
     setPatientId(id);
     setPatientName(name);
+    localStorage.setItem('patientId', id);
+    localStorage.setItem('patientName', name);
     setPage('dashboard');
   };
 
   const handleLogout = () => {
     setPatientId(null);
+    setPatientName('');
+    localStorage.removeItem('patientId');
+    localStorage.removeItem('patientName');
     setPage('login');
   };
 

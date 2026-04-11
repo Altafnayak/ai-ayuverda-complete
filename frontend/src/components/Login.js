@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function Login({ onLogin, onSwitch }) {
   const [name, setName] = useState('');
@@ -8,10 +8,10 @@ export default function Login({ onLogin, onSwitch }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      const res = await axios.post('http://localhost:5000/api/patient/login', { name });
+      const res = await api.post('/patient/login', { name });
       onLogin(res.data.id, res.data.name);
     } catch (err) {
-      setError('Patient not found. Please register first.');
+      setError(err.message || 'Patient not found. Please register first.');
     }
   };
 

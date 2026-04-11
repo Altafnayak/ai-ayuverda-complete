@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function HealthTracker({ patientId }) {
   const [form, setForm] = useState({ heart_rate: '', blood_pressure: '', mental_health: '', sleep_hours: '', exercise_mins: '', weight: '', temperature: '' });
@@ -8,12 +8,12 @@ export default function HealthTracker({ patientId }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/health-track', { patient_id: patientId, ...form });
+      await api.post('/health-track', { patient_id: patientId, ...form });
       setMsg('✅ Health data saved!');
       setForm({ heart_rate: '', blood_pressure: '', mental_health: '', sleep_hours: '', exercise_mins: '', weight: '', temperature: '' });
       setTimeout(() => setMsg(''), 2000);
     } catch (err) {
-      setMsg('❌ Error');
+      setMsg('❌ Error: ' + (err.message || 'Saving failed'));
     }
   };
 

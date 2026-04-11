@@ -1,12 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 export default function HealthGraphs({ patientId }) {
   const [data, setData] = useState([]);
 
   useEffect(() => {
-    axios.get(`http://localhost:5000/api/health-history/${patientId}`).then(res => setData(res.data));
+    api.get(`/health-history/${patientId}`).then(res => setData(res.data));
   }, [patientId]);
 
   if (!data.length) return <div className="form-box">No health data yet.</div>;

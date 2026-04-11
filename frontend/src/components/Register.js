@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function Register({ onRegister }) {
   const [form, setForm] = useState({ name: '', age: '', gender: '', email: '' });
@@ -8,11 +8,11 @@ export default function Register({ onRegister }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await axios.post('http://localhost:5000/api/patient/register', form);
+      await api.post('/patient/register', form);
       setMsg('✅ Registered! Redirecting...');
       setTimeout(onRegister, 1500);
     } catch (err) {
-      setMsg('❌ Error');
+      setMsg('❌ Error: ' + (err.message || 'Registration failed'));
     }
   };
 

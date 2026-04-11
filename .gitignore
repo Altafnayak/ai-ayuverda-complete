@@ -1,4 +1,23 @@
+# Dependencies
 node_modules/
+venv/
+backend/venv/
+
+# Environment and Logs
 .env
+backend/error.log
+*.log
+
+# Caches
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Databases
+instance/
+backend/instance/
+*.db
+
+# Build outputs
 dist/
 build/

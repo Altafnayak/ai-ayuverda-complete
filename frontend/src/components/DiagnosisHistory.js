@@ -1,20 +1,20 @@
 import React, { useEffect, useState } from 'react';
-import axios from '../api';
+import api from '../api';
 
 export default function DiagnosisHistory({ patientId }) {
   const [history, setHistory] = useState([]);
 
   useEffect(() => {
-    axios.get(`http://localhost:5000/api/diagnosis-history/${patientId}`).then(res => setHistory(res.data));
+    api.get(`/diagnosis-history/${patientId}`).then(res => setHistory(res.data));
   }, [patientId]);
 
   const handleRemove = async (id) => {
     if (!window.confirm('Remove this diagnosis?')) return;
     try {
-      await axios.delete(`http://localhost:5000/api/diagnosis/${id}`);
+      await api.delete(`/diagnosis/${id}`);
       setHistory(history.filter(h => h.id !== id));
     } catch (err) {
-      alert('Error removing diagnosis');
+      alert('Error removing diagnosis: ' + (err.message || 'Server error'));
     }
   }
 

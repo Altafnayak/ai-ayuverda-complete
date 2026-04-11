@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import axios from 'axios';
+import api from '../api';
 
 export default function Dashboard({ patientId, patientName }) {
   const [data, setData] = useState(null);
 
   useEffect(() => {
-    axios.get(`http://localhost:5000/api/dashboard/${patientId}`).then(res => setData(res.data));
+    api.get(`/dashboard/${patientId}`).then(res => setData(res.data));
   }, [patientId]);
 
   if (!data) return <div style={{textAlign: 'center', padding: '2rem'}}>Loading...</div>;

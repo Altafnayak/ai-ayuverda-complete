@@ -9,13 +9,20 @@ import difflib
 import logging
 import traceback
 from sqlalchemy import text
+import time
 
 # Setup basic logging to a file for backend errors
 log_path = os.path.join(os.path.dirname(__file__), 'error.log')
 logging.basicConfig(level=logging.INFO, filename=log_path, filemode='a', format='%(asctime)s %(levelname)s: %(message)s')
 
-app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///ayurveda.db'
+basedir = os.path.abspath(os.path.dirname(__file__))
+instance_path = os.path.join(basedir, 'instance')
+if not os.path.exists(instance_path):
+    os.makedirs(instance_path, exist_ok=True)
+
+app = Flask(__name__, instance_path=instance_path)
+db_path = os.path.join(instance_path, 'ayurveda.db')
+app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
 db = SQLAlchemy(app)
 CORS(app)
 
@@ -25,7 +32,7 @@ class Patient(db.Model):
     age = db.Column(db.Integer)
     gender = db.Column(db.String(10))
     email = db.Column(db.String(100))
-    created_at = db.Column(db.Date, default=datetime.now().date)
+    created_at = db.Column(db.Date, default=lambda: datetime.now().date())
 
 class Diagnosis(db.Model):
     id = db.Column(db.Integer, primary_key=True)
@@ -36,7 +43,7 @@ class Diagnosis(db.Model):
     remedies = db.Column(db.String(1000))
     medicines = db.Column(db.String(500))
     lifestyle = db.Column(db.String(1000))
-    date = db.Column(db.Date, default=datetime.now().date)
+    date = db.Column(db.Date, default=lambda: datetime.now().date())
     time = db.Column(db.String(10), default=lambda: datetime.now().strftime('%H:%M'))
 
 class HealthTracking(db.Model):
@@ -49,7 +56,7 @@ class HealthTracking(db.Model):
     exercise_mins = db.Column(db.Float)
     weight = db.Column(db.Float)
     temperature = db.Column(db.Float)
-    date = db.Column(db.Date, default=datetime.now().date)
+    date = db.Column(db.Date, default=lambda: datetime.now().date())
     time = db.Column(db.String(10), default=lambda: datetime.now().strftime('%H:%M'))
 
 class Consultation(db.Model):
@@ -58,7 +65,7 @@ class Consultation(db.Model):
     doctor_name = db.Column(db.String(100))
     treatment = db.Column(db.String(500))
     notes = db.Column(db.String(1000))
-    date = db.Column(db.Date, default=datetime.now().date)
+    date = db.Column(db.Date, default=lambda: datetime.now().date())
     time = db.Column(db.String(10), default=lambda: datetime.now().strftime('%H:%M'))
 
 DIAGNOSES_DB = {
@@ -180,20 +187,49 @@ def analyze_symptoms(symptoms_text):
 
 
 def ensure_db_columns():
-    """Ensure the Diagnosis table has the 'lifestyle' column; add it if missing."""
+    """Ensure all required columns exist in the database tables; add them if missing.
+    This handles incremental schema updates for SQLite reliably."""
     try:
-        # Use engine connection and explicit text() to run PRAGMA/ALTER reliably
-        # only works for SQLite (the project uses sqlite:///ayurveda.db)
-        with db.engine.connect() as conn:
-            res = conn.execute(text("PRAGMA table_info('diagnosis')")).fetchall()
+        # Use a raw connection from the session to avoid binding issues
+        with app.app_context():
+            # Check Diagnosis table
+            res = db.session.execute(text("PRAGMA table_info('diagnosis')")).fetchall()
             cols = [r[1] for r in res]
-            if 'lifestyle' not in cols:
-                conn.execute(text("ALTER TABLE diagnosis ADD COLUMN lifestyle TEXT"))
-                logging.info('Added missing column diagnosis.lifestyle')
-                # commit any pending session transactions to reflect schema change
-                db.session.commit()
+            
+            updates = {
+                'lifestyle': 'TEXT',
+                'time': 'TEXT',
+                'date': 'DATE'
+            }
+            for col, col_type in updates.items():
+                if col not in cols:
+                    try:
+                        db.session.execute(text(f"ALTER TABLE diagnosis ADD COLUMN {col} {col_type}"))
+                        logging.info(f'Added missing column diagnosis.{col}')
+                    except Exception as e:
+                        logging.warning(f'Could not add column {col}: {e}')
+
+            # Check Patient table
+            res = db.session.execute(text("PRAGMA table_info('patient')")).fetchall()
+            cols = [r[1] for r in res]
+            if 'created_at' not in cols:
+                db.session.execute(text("ALTER TABLE patient ADD COLUMN created_at DATE"))
+                logging.info('Added missing column patient.created_at')
+
+            # Check HealthTracking table
+            res = db.session.execute(text("PRAGMA table_info('health_tracking')")).fetchall()
+            cols = [r[1] for r in res]
+            if 'time' not in cols:
+                db.session.execute(text("ALTER TABLE health_tracking ADD COLUMN time TEXT"))
+                logging.info('Added missing column health_tracking.time')
+            if 'temperature' not in cols:
+                db.session.execute(text("ALTER TABLE health_tracking ADD COLUMN temperature FLOAT DEFAULT 37.0"))
+                logging.info('Added missing column health_tracking.temperature')
+            
+            db.session.commit()
+
     except Exception:
-        logging.exception('Error ensuring DB columns')
+        logging.exception('Critical error during DB schema verification')
 
 @app.route('/api/patient/register', methods=['POST'])
 def register():
@@ -242,10 +278,18 @@ def register():
 
 @app.route('/api/patient/login', methods=['POST'])
 def login():
-    data = request.json
-    patient = Patient.query.filter_by(name=data['name']).first()
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+    except Exception:
+        return jsonify({'error': 'Invalid JSON'}), 400
+    
+    name = data.get('name')
+    if not name:
+        return jsonify({'error': 'Missing required field: name'}), 400
+
+    patient = Patient.query.filter_by(name=name).first()
     if not patient:
-        return jsonify({'error': 'Not found'}), 404
+        return jsonify({'error': 'Patient not found'}), 404
     return jsonify({'id': patient.id, 'name': patient.name, 'age': patient.age})
 
 @app.route('/api/patient/<int:id>/summary', methods=['GET'])
@@ -310,9 +354,15 @@ def health():
 # Global exception handler to return JSON and log the traceback
 @app.errorhandler(Exception)
 def handle_exception(e):
+    # If it's a Flask/Werkzeug HTTPException, preserve the status code
+    code = 500
+    from werkzeug.exceptions import HTTPException
+    if isinstance(e, HTTPException):
+        code = e.code
+    
     tb = traceback.format_exc()
-    logging.error('Unhandled exception: %s\n%s', str(e), tb)
-    return jsonify({'error': 'Server error', 'details': str(e)}), 500
+    logging.error('Unhandled exception (status %s): %s\n%s', code, str(e), tb)
+    return jsonify({'error': 'Server error' if code == 500 else str(e), 'details': str(e)}), code
 
 @app.route('/api/diagnosis-history/<int:patient_id>', methods=['GET'])
 def diagnosis_history(patient_id):
@@ -353,10 +403,32 @@ def delete_diagnosis(diag_id):
 
 @app.route('/api/health-track', methods=['POST'])
 def track_health():
-    data = request.json
-    tracking = HealthTracking(patient_id=data['patient_id'], heart_rate=float(data.get('heart_rate', 0)), blood_pressure=data.get('blood_pressure'), mental_health=float(data.get('mental_health', 0)), sleep_hours=float(data.get('sleep_hours', 0)), exercise_mins=float(data.get('exercise_mins', 0)), weight=float(data.get('weight', 0)), temperature=float(data.get('temperature', 0)))
-    db.session.add(tracking)
-    db.session.commit()
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+    except Exception:
+        return jsonify({'error': 'Invalid JSON'}), 400
+        
+    patient_id = data.get('patient_id')
+    if not patient_id:
+        return jsonify({'error': 'Missing patient_id'}), 400
+        
+    try:
+        tracking = HealthTracking(
+            patient_id=patient_id, 
+            heart_rate=float(data.get('heart_rate', 0)), 
+            blood_pressure=data.get('blood_pressure'), 
+            mental_health=float(data.get('mental_health', 0)), 
+            sleep_hours=float(data.get('sleep_hours', 0)), 
+            exercise_mins=float(data.get('exercise_mins', 0)), 
+            weight=float(data.get('weight', 0)), 
+            temperature=float(data.get('temperature', 0))
+        )
+        db.session.add(tracking)
+        db.session.commit()
+    except Exception as ex:
+        db.session.rollback()
+        return jsonify({'error': 'Could not save health data', 'details': str(ex)}), 500
+        
     return jsonify({'message': 'Tracked'})
 
 @app.route('/api/health-history/<int:patient_id>', methods=['GET'])
@@ -366,10 +438,28 @@ def health_history(patient_id):
 
 @app.route('/api/consultation', methods=['POST'])
 def add_consultation():
-    data = request.json
-    consult = Consultation(patient_id=data['patient_id'], doctor_name=data.get('doctor_name'), treatment=data.get('treatment'), notes=data.get('notes'))
-    db.session.add(consult)
-    db.session.commit()
+    try:
+        data = request.get_json(force=True, silent=True) or {}
+    except Exception:
+        return jsonify({'error': 'Invalid JSON'}), 400
+        
+    patient_id = data.get('patient_id')
+    if not patient_id:
+        return jsonify({'error': 'Missing patient_id'}), 400
+        
+    try:
+        consult = Consultation(
+            patient_id=patient_id, 
+            doctor_name=data.get('doctor_name'), 
+            treatment=data.get('treatment'), 
+            notes=data.get('notes')
+        )
+        db.session.add(consult)
+        db.session.commit()
+    except Exception as ex:
+        db.session.rollback()
+        return jsonify({'error': 'Could not add consultation', 'details': str(ex)}), 500
+        
     return jsonify({'message': 'Added'})
 
 @app.route('/api/consultation/<int:patient_id>', methods=['GET'])
@@ -426,4 +516,5 @@ if __name__ == '__main__':
         db.create_all()
         # ensure any new columns are added (SQLite runtime ALTER)
         ensure_db_columns()
-    app.run(debug=True, port=5000)
+    print("[START] Backend is starting on http://0.0.0.0:5001")
+    app.run(debug=True, port=5001, host='0.0.0.0')
