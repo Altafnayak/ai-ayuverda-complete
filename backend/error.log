@@ -1887,3 +1887,51 @@ werkzeug.exceptions.NotFound: 404 Not Found: The requested URL was not found on 
 2026-04-11 19:25:00,347 INFO: 127.0.0.1 - - [11/Apr/2026 19:25:00] "POST /api/chat HTTP/1.1" 200 -
 2026-04-11 19:25:29,795 INFO: 127.0.0.1 - - [11/Apr/2026 19:25:29] "OPTIONS /api/chat HTTP/1.1" 200 -
 2026-04-11 19:25:29,801 INFO: 127.0.0.1 - - [11/Apr/2026 19:25:29] "POST /api/chat HTTP/1.1" 200 -
+2026-04-11 19:28:17,364 INFO: [31m[1mWARNING: This is a development server. Do not use it in a production deployment. Use a production WSGI server instead.[0m
+ * Running on all addresses (0.0.0.0)
+ * Running on http://127.0.0.1:5001
+ * Running on http://192.168.1.91:5001
+2026-04-11 19:28:17,365 INFO: [33mPress CTRL+C to quit[0m
+2026-04-11 19:28:17,368 INFO:  * Restarting with stat
+2026-04-11 19:28:18,686 WARNING:  * Debugger is active!
+2026-04-11 19:28:18,691 INFO:  * Debugger PIN: 110-455-280
+2026-04-11 19:28:29,063 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:29] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:29,097 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:29] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:31,684 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:31] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:31,701 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:31] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:32,642 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:32] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:32,660 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:32] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:33,419 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:33] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:33,438 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:33] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:33,608 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:33] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:33,627 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:33] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:33,830 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:33] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:33,849 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:33] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,064 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,082 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,295 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,311 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,487 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,506 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,701 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,718 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,988 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:34,999 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:34] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:35,754 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:35] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:35,770 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:35] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:43,570 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:43] "OPTIONS /api/patient/login HTTP/1.1" 200 -
+2026-04-11 19:28:43,585 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:43] "POST /api/patient/login HTTP/1.1" 200 -
+2026-04-11 19:28:43,606 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:43] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:43,622 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:43] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:46,304 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:46] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:28:46,320 INFO: 127.0.0.1 - - [11/Apr/2026 19:28:46] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:29:31,008 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:31] "OPTIONS /api/patient/register HTTP/1.1" 200 -
+2026-04-11 19:29:31,028 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:31] "[35m[1mPOST /api/patient/register HTTP/1.1[0m" 201 -
+2026-04-11 19:29:36,248 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:36] "OPTIONS /api/patient/login HTTP/1.1" 200 -
+2026-04-11 19:29:36,254 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:36] "POST /api/patient/login HTTP/1.1" 200 -
+2026-04-11 19:29:36,272 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:36] "GET /api/dashboard/14 HTTP/1.1" 200 -
+2026-04-11 19:29:36,287 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:36] "GET /api/dashboard/14 HTTP/1.1" 200 -
+2026-04-11 19:29:44,369 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:44] "OPTIONS /api/patient/login HTTP/1.1" 200 -
+2026-04-11 19:29:44,375 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:44] "POST /api/patient/login HTTP/1.1" 200 -
+2026-04-11 19:29:44,389 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:44] "GET /api/dashboard/1 HTTP/1.1" 200 -
+2026-04-11 19:29:44,401 INFO: 127.0.0.1 - - [11/Apr/2026 19:29:44] "GET /api/dashboard/1 HTTP/1.1" 200 -
