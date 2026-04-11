@@ -1,4 +1,4 @@
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, send_from_directory
 from flask_sqlalchemy import SQLAlchemy
 from flask_cors import CORS
 from datetime import datetime
@@ -20,11 +20,22 @@ instance_path = os.path.join(basedir, 'instance')
 if not os.path.exists(instance_path):
     os.makedirs(instance_path, exist_ok=True)
 
-app = Flask(__name__, instance_path=instance_path)
+app = Flask(__name__, 
+            instance_path=instance_path, 
+            static_folder='../frontend/build', 
+            static_url_path='/')
 db_path = os.path.join(instance_path, 'ayurveda.db')
 app.config['SQLALCHEMY_DATABASE_URI'] = f'sqlite:///{db_path}'
 db = SQLAlchemy(app)
 CORS(app)
+
+@app.route('/', defaults={'path': ''})
+@app.route('/<path:path>')
+def serve(path):
+    if path != "" and os.path.exists(app.static_folder + '/' + path):
+        return send_from_directory(app.static_folder, path)
+    else:
+        return send_from_directory(app.static_folder, 'index.html')
 
 class Patient(db.Model):
     id = db.Column(db.Integer, primary_key=True)
